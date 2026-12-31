@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fine Cut POS — v2.0</title>
+  <title>Fine Cut POS — v2.1</title>
   <style>
     :root {
       --brown: #8b5a2b;
@@ -20,7 +20,7 @@
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { margin: 0; background: var(--cream); color: var(--text); }
 
-    /* LOGIN SCREEN (Quick-N-Go Visual Keypad) */
+    /* LOGIN SCREEN */
     .login-wrap {
       min-height: 100vh; display: flex; flex-direction: column;
       align-items: center; justify-content: center; padding: 20px;
@@ -48,7 +48,6 @@
     }
     .key-btn:active { background: #f3ede4; transform: scale(0.97); }
     .key-ok { background: var(--brown); color: #fff; border-color: var(--brown); }
-    .key-ok:active { background: var(--brown-dark); }
     .remember-box {
       margin-top: 14px; text-align: left; background: #faf8f5;
       border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
@@ -60,7 +59,7 @@
     .remember-label input { width: 15px; height: 15px; margin: 0; cursor: pointer; }
     .security-note { font-size: 10.5px; color: var(--muted); margin: 5px 0 0 23px; line-height: 1.35; }
 
-    /* TOP HEADER BAR */
+    /* TOP HEADER */
     .topbar {
       background: var(--brown); color: #fff; padding: 10px 16px;
       position: sticky; top: 0; z-index: 100;
@@ -91,7 +90,7 @@
       padding: 7px 11px; border-radius: 8px; font-size: 14px; cursor: pointer;
     }
 
-    /* MAIN SPLIT-PANE LAYOUT (Desktop) */
+    /* SPLIT PANE */
     .pos-layout {
       display: grid; grid-template-columns: 1fr 410px; gap: 14px;
       padding: 14px; max-width: 1440px; margin: 0 auto; align-items: start;
@@ -100,8 +99,6 @@
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px;
     }
-
-    /* LEFT PANE: SEARCH, CATEGORIES & ITEM GRID */
     .catalog-panel { max-height: calc(100vh - 115px); overflow-y: auto; }
     .search-input {
       width: 100%; padding: 10px 12px; font-size: 14px;
@@ -116,24 +113,17 @@
       font-size: 11.5px; font-weight: bold; cursor: pointer;
     }
     .cat-pill.active { background: var(--brown); color: #fff; border-color: var(--brown); }
-    .item-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-    }
+    .item-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .item-card {
       border: 1px solid var(--border); border-radius: 12px; padding: 11px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      background: #fff;
+      display: flex; flex-direction: column; justify-content: space-between; background: #fff;
     }
     .cat-tag {
       display: inline-block; align-self: flex-start; font-size: 9.5px; font-weight: bold;
-      color: var(--brown); background: #f3ede4; padding: 2px 7px; border-radius: 4px;
-      margin-bottom: 6px;
+      color: var(--brown); background: #f3ede4; padding: 2px 7px; border-radius: 4px; margin-bottom: 6px;
     }
     .item-name { font-size: 12.5px; font-weight: bold; min-height: 32px; line-height: 1.25; }
-    .item-meta {
-      display: flex; justify-content: space-between; align-items: center;
-      margin: 8px 0; font-size: 13px;
-    }
+    .item-meta { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; font-size: 13px; }
     .item-price { font-weight: bold; color: #111827; }
     .item-stock { font-size: 11px; color: var(--muted); }
     .item-stock.low { color: var(--danger); font-weight: bold; }
@@ -141,18 +131,17 @@
       width: 100%; background: var(--brown); color: #fff; border: none;
       padding: 8px; border-radius: 8px; font-size: 12.5px; font-weight: bold; cursor: pointer;
     }
-    .add-btn:active { background: var(--brown-dark); }
 
-    /* RIGHT PANE: RECEIPT, CART & PAYMENTS */
+    /* RIGHT PANE */
     .cart-panel { position: sticky; top: 96px; }
     .receipt-head {
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 8px; font-size: 13.5px; font-weight: bold;
     }
     .today-total { color: var(--brown); font-size: 13px; }
-    .cust-input {
+    .cust-select {
       width: 100%; padding: 9px 11px; font-size: 13.5px;
-      border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px;
+      border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #fff;
     }
     .cart-box {
       min-height: 90px; max-height: 210px; overflow-y: auto;
@@ -164,10 +153,7 @@
       display: grid; grid-template-columns: 1fr 68px 72px 26px;
       gap: 5px; align-items: center; padding: 5px 0; border-bottom: 1px dashed #ebe4da;
     }
-    .cart-row input {
-      width: 100%; padding: 5px 6px; font-size: 12px;
-      border: 1px solid var(--border); border-radius: 6px;
-    }
+    .cart-row input { width: 100%; padding: 5px 6px; font-size: 12px; border: 1px solid var(--border); border-radius: 6px; }
     .del-btn {
       background: #fee2e2; color: var(--danger); border: none;
       width: 24px; height: 24px; border-radius: 6px; font-weight: bold; cursor: pointer;
@@ -182,16 +168,9 @@
       background: #fff; border: 1px solid var(--border); border-radius: 7px;
       padding: 7px 4px; font-size: 11px; font-weight: bold; color: #1d4ed8; cursor: pointer;
     }
-    .tender-btn:active { background: #eff6ff; }
     .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .pay-field label {
-      display: block; font-size: 10px; font-weight: bold;
-      color: var(--muted); margin-bottom: 3px;
-    }
-    .pay-field input {
-      width: 100%; padding: 8px 10px; font-size: 13px;
-      border: 1px solid var(--border); border-radius: 8px;
-    }
+    .pay-field label { display: block; font-size: 10px; font-weight: bold; color: var(--muted); margin-bottom: 3px; }
+    .pay-field input { width: 100%; padding: 8px 10px; font-size: 13px; border: 1px solid var(--border); border-radius: 8px; }
     .change-bar {
       background: var(--green-bg); color: var(--green-text);
       border-radius: 9px; padding: 10px 12px; margin: 10px 0;
@@ -221,54 +200,37 @@
       border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
-    .void-badge {
-      background: #fee2e2; color: var(--danger); font-size: 11px;
-      font-weight: bold; padding: 2px 7px; border-radius: 4px;
-    }
-    .btn-sm {
-      padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: bold;
-      border: 1px solid var(--border); background: #fff; cursor: pointer;
-    }
+    .void-badge { background: #fee2e2; color: var(--danger); font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 4px; }
+    .btn-sm { padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: bold; border: 1px solid var(--border); background: #fff; cursor: pointer; }
     .btn-void { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .btn-add-cust { background: var(--brown); color: #fff; border-color: var(--brown); }
 
     /* TOAST */
-    .toast {
-      margin-top: 10px; padding: 9px 11px; border-radius: 8px;
-      font-size: 12.5px; text-align: center; display: none;
-    }
+    .toast { margin-top: 10px; padding: 9px 11px; border-radius: 8px; font-size: 12.5px; text-align: center; display: none; }
     .toast.ok { display: block; background: #dcfce7; color: #166534; }
     .toast.err { display: block; background: #fee2e2; color: #991b1b; }
     .footer-ver { text-align: center; font-size: 11px; color: var(--muted); padding: 14px; }
 
-    /* RECEIPT & VOID MODALS */
+    /* MODALS */
     .modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.68);
-      z-index: 1000; align-items: center; justify-content: center;
-      padding: 14px; overflow-y: auto;
+      z-index: 1000; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
     }
     .modal-overlay.open { display: flex; }
-    .modal-box {
-      background: #fff; border-radius: 12px; padding: 14px;
-      width: 100%; max-width: 360px; box-shadow: 0 12px 30px rgba(0,0,0,0.35);
-    }
-    #receipt-area {
-      background: #fff; color: #000; font-family: "Courier New", monospace;
-      font-size: 12px; line-height: 1.35; padding: 12px; border: 1px dashed #6b7280;
-    }
+    .modal-box { background: #fff; border-radius: 12px; padding: 14px; width: 100%; max-width: 360px; box-shadow: 0 12px 30px rgba(0,0,0,0.35); }
+    #receipt-area { background: #fff; color: #000; font-family: "Courier New", monospace; font-size: 12px; line-height: 1.35; padding: 12px; border: 1px dashed #6b7280; }
     .r-center { text-align: center; }
     .r-bold { font-weight: bold; }
     .r-line { border-top: 1px dashed #000; margin: 7px 0; }
     .r-row { display: flex; justify-content: space-between; gap: 8px; margin: 2px 0; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 
-    /* MOBILE STACKED VIEW */
     @media (max-width: 960px) {
       .pos-layout { grid-template-columns: 1fr; padding: 10px; gap: 10px; }
       .catalog-panel { max-height: none; overflow: visible; }
       .item-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .cart-panel { position: static; }
     }
-
     @media print {
       @page { margin: 0; size: 58mm auto; }
       body { background: #fff; padding: 0; margin: 0; }
@@ -286,12 +248,10 @@
   <div class="login-card">
     <h1 class="login-title">Fine Cut</h1>
     <p class="login-sub">Enter your 6-digit PIN (keypad or keyboard)</p>
-
     <div class="pin-dots" id="pinDots">
       <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
       <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
     </div>
-
     <div class="keypad">
       <button type="button" class="key-btn" onclick="pressDigit('1')">1</button>
       <button type="button" class="key-btn" onclick="pressDigit('2')">2</button>
@@ -306,7 +266,6 @@
       <button type="button" class="key-btn" onclick="pressDigit('0')">0</button>
       <button type="button" class="key-btn key-ok" id="loginBtn" onclick="doLogin()">OK</button>
     </div>
-
     <div class="remember-box">
       <label class="remember-label" for="rememberPin">
         <input type="checkbox" id="rememberPin" />
@@ -316,10 +275,9 @@
         Security reminder: Leave unchecked on shared, cashier, or company devices to prevent unauthorized access.
       </p>
     </div>
-
     <div id="loginToast" class="toast"></div>
   </div>
-  <div class="footer-ver">Fine Cut POS • v2.0</div>
+  <div class="footer-ver">Fine Cut POS • v2.1</div>
 </div>
 
 <!-- MAIN APP -->
@@ -352,7 +310,11 @@
         <span id="panelReceipt">Receipt #-----</span>
         <span class="today-total">My Today: <span id="myTodayDisplay">₱0.00</span></span>
       </div>
-      <input type="text" id="clientInput" class="cust-input" value="WALK-IN" placeholder="Customer / Employee" />
+
+      <!-- Default BLANK dropdown populated from 'Sales Record'!D2:D -->
+      <select id="clientSelect" class="cust-select">
+        <option value="">-- Select Customer / Payee --</option>
+      </select>
 
       <div class="cart-box" id="cartBox">
         <div class="cart-empty">Tap items to add to receipt</div>
@@ -398,18 +360,21 @@
   <!-- SALES HISTORY VIEW -->
   <div id="histView" class="history-wrap" style="display:none;">
     <div class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
         <strong id="histTitle">Sales History</strong>
-        <button class="btn-sm" onclick="loadHistory()">↻ Refresh</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm btn-add-cust" id="addCustomerBtn" style="display:none;" onclick="openAddCustomerModal()">+ Add Customer</button>
+          <button class="btn-sm" onclick="loadHistory()">↻ Refresh</button>
+        </div>
       </div>
       <div id="histList" style="color:var(--muted);font-size:13px;">Loading...</div>
     </div>
   </div>
 
-  <div class="footer-ver">Fine Cut POS • v2.0</div>
+  <div class="footer-ver">Fine Cut POS • v2.1</div>
 </div>
 
-<!-- RECEIPT MODAL (VIEW / SCREENSHOT / PRINT) -->
+<!-- RECEIPT MODAL -->
 <div class="modal-overlay" id="receiptModal">
   <div class="modal-box">
     <div id="receipt-area">
@@ -440,7 +405,24 @@
   </div>
 </div>
 
-<!-- ADMIN VOID MODAL -->
+<!-- ADMIN: ADD APPROVED CUSTOMER MODAL -->
+<div class="modal-overlay" id="custModal">
+  <div class="modal-box no-print">
+    <h3 style="margin:0 0 6px;">Add Approved Customer</h3>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
+      Saves a zero-value registration row to <strong>Sales Record</strong> so this customer appears in the Cashier dropdown.
+    </p>
+    <input type="text" id="newCustName" class="cust-select" placeholder="Customer / Payee Full Name" />
+    <input type="text" id="newCustRemarks" class="cust-select" placeholder="Optional remarks / approval note" />
+    <div id="custToast" class="toast"></div>
+    <div class="modal-actions">
+      <button class="btn-save" id="confirmAddCustBtn" onclick="confirmAddCustomer()">Save Customer</button>
+      <button class="btn-clear" onclick="closeAddCustomerModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN: VOID MODAL -->
 <div class="modal-overlay" id="voidModal">
   <div class="modal-box no-print">
     <h3 style="margin:0 0 6px;">Void Transaction <span id="v-trans"></span></h3>
@@ -462,6 +444,7 @@
   let sessionPin = "";
   let currentUser = null;
   let catalog = [];
+  let customers = [];
   let activeCategory = "ALL";
   let cart = [];
   let lastReceipt = null;
@@ -473,11 +456,8 @@
 
   function getTodayMMDDYYYY() {
     const d = new Date();
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    return `${mm}-${dd}-${d.getFullYear()}`;
+    return `${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}-${d.getFullYear()}`;
   }
-
   function showToast(id, msg, isErr) {
     const el = document.getElementById(id);
     el.textContent = msg;
@@ -497,23 +477,16 @@
     return await res.json();
   }
 
-  /* VISUAL KEYPAD LOGIN */
   function updatePinDots() {
-    document.querySelectorAll("#pinDots .pin-dot").forEach((dot, i) => {
-      dot.classList.toggle("filled", i < pinBuffer.length);
-    });
+    document.querySelectorAll("#pinDots .pin-dot").forEach((dot, i) => dot.classList.toggle("filled", i < pinBuffer.length));
   }
   function pressDigit(d) {
     if (isLoggingIn || pinBuffer.length >= 6) return;
-    pinBuffer += d;
-    hideToast("loginToast");
-    updatePinDots();
+    pinBuffer += d; hideToast("loginToast"); updatePinDots();
   }
   function clearPin() {
     if (isLoggingIn) return;
-    pinBuffer = "";
-    hideToast("loginToast");
-    updatePinDots();
+    pinBuffer = ""; hideToast("loginToast"); updatePinDots();
   }
   document.addEventListener("keydown", function(e) {
     if (document.getElementById("loginView").style.display === "none" || isLoggingIn) return;
@@ -525,10 +498,7 @@
 
   async function doLogin(overridePin) {
     const pin = typeof overridePin === "string" ? overridePin : pinBuffer;
-    if (!/^\d{6}$/.test(pin)) {
-      showToast("loginToast", "Please enter a valid 6-digit PIN.", true);
-      return;
-    }
+    if (!/^\d{6}$/.test(pin)) { showToast("loginToast", "Please enter a valid 6-digit PIN.", true); return; }
     isLoggingIn = true;
     const btn = document.getElementById("loginBtn");
     btn.disabled = true; btn.textContent = "...";
@@ -550,6 +520,7 @@
       document.getElementById("userBadge").textContent = `${currentUser.name} (${currentUser.role})`;
       document.getElementById("loginView").style.display = "none";
       document.getElementById("appView").style.display = "block";
+      document.getElementById("addCustomerBtn").style.display = currentUser.role === "ADMIN" ? "inline-block" : "none";
 
       if (currentUser.role !== "CASHIER") {
         document.getElementById("tabPos").style.display = "none";
@@ -558,12 +529,11 @@
         document.getElementById("tabPos").style.display = "inline-block";
         switchTab("pos");
       }
-      bootstrapData();
+      bootstrapData(false);
     } catch (err) {
       showToast("loginToast", "Connection error: " + err.message, true);
     } finally {
-      isLoggingIn = false;
-      btn.disabled = false; btn.textContent = "OK";
+      isLoggingIn = false; btn.disabled = false; btn.textContent = "OK";
     }
   }
 
@@ -585,14 +555,24 @@
     if (tab === "hist") loadHistory();
   }
 
+  function renderCustomers() {
+    const sel = document.getElementById("clientSelect");
+    const prev = sel.value;
+    sel.innerHTML = `<option value="">-- Select Customer / Payee --</option>` +
+      customers.map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("");
+    if (prev && customers.includes(prev)) sel.value = prev;
+  }
+
   async function bootstrapData(force) {
     try {
-      const data = await callApi("getBootstrap", { pin: sessionPin });
+      const data = await callApi("getBootstrap", { pin: sessionPin, forceRefresh: !!force });
       if (!data.success) return;
       document.getElementById("headerReceipt").textContent = "#" + (data.nextReceiptNo || "-----");
       document.getElementById("panelReceipt").textContent = "Receipt #" + (data.nextReceiptNo || "-----");
       document.getElementById("myTodayDisplay").textContent = "₱" + fmtMoney(data.myTodayTotal || 0);
       catalog = data.items || [];
+      customers = data.customers || [];
+      renderCustomers();
       renderCategories();
       renderCatalog();
     } catch (err) {
@@ -612,12 +592,7 @@
       `<button type="button" class="cat-pill ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${c.replace(/'/g, "\\'")}')">${c}</button>`
     ).join("");
   }
-
-  function setCategory(c) {
-    activeCategory = c;
-    renderCategories();
-    renderCatalog();
-  }
+  function setCategory(c) { activeCategory = c; renderCategories(); renderCatalog(); }
 
   function renderCatalog() {
     const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
@@ -657,26 +632,16 @@
     const it = catalog[idx];
     if (!it) return;
     const existing = cart.find(c => c.name === it.name);
-    if (existing) {
-      existing.qty = Math.round((existing.qty + 1) * 100) / 100;
-    } else {
-      cart.push({ name: it.name, qty: 1, price: it.price });
-    }
+    if (existing) existing.qty = Math.round((existing.qty + 1) * 100) / 100;
+    else cart.push({ name: it.name, qty: 1, price: it.price });
     renderCart();
   }
-
-  function updateCart(i, field, val) {
-    cart[i][field] = parseFloat(val) || 0;
-    recalcTotals();
-  }
-  function removeCart(i) {
-    cart.splice(i, 1);
-    renderCart();
-  }
+  function updateCart(i, field, val) { cart[i][field] = parseFloat(val) || 0; recalcTotals(); }
+  function removeCart(i) { cart.splice(i, 1); renderCart(); }
   function clearCart() {
     cart = [];
     ["payCash","payGcash","payCard","payBank","payCredit"].forEach(id => document.getElementById(id).value = 0);
-    document.getElementById("clientInput").value = "WALK-IN";
+    document.getElementById("clientSelect").value = "";
     hideToast("posToast");
     renderCart();
   }
@@ -685,8 +650,7 @@
     const box = document.getElementById("cartBox");
     if (cart.length === 0) {
       box.innerHTML = `<div class="cart-empty">Tap items to add to receipt</div>`;
-      recalcTotals();
-      return;
+      recalcTotals(); return;
     }
     box.innerHTML = cart.map((c, i) => `
       <div class="cart-row">
@@ -709,7 +673,6 @@
     const credit = parseFloat(document.getElementById("payCredit").value) || 0;
     const paid = cash + gcash + card + bank + credit;
     const change = Math.max(0, paid - total);
-
     document.getElementById("totalQtyLabel").textContent = `TOTAL (${qtySum.toFixed(2).replace(/\.00$/, "")})`;
     document.getElementById("totalAmtDisplay").textContent = "₱" + fmtMoney(total);
     document.getElementById("changeDisplay").textContent = "₱" + fmtMoney(change);
@@ -727,10 +690,10 @@
   }
 
   async function completeAndSave() {
-    if (cart.length === 0) {
-      showToast("posToast", "Please add at least one item.", true);
-      return;
-    }
+    const client = document.getElementById("clientSelect").value.trim();
+    if (!client) { showToast("posToast", "Please select a Customer / Payee first.", true); return; }
+    if (cart.length === 0) { showToast("posToast", "Please add at least one item.", true); return; }
+
     const { cash, gcash, card, bank, credit, change } = recalcTotals();
     const parts = [];
     if (cash > 0) parts.push(`CASH: ₱${fmtMoney(cash)}`);
@@ -741,7 +704,6 @@
     if (change > 0) parts.push(`CHANGE: ₱${fmtMoney(change)}`);
     const paymentDetails = parts.join(" | ") || "CASH";
     const type = parts.length > 1 ? "SPLIT" : (credit > 0 ? "CREDIT" : (gcash > 0 ? "GCASH" : "CASH"));
-    const client = document.getElementById("clientInput").value.trim() || "WALK-IN";
 
     const btn = document.getElementById("saveBtn");
     btn.disabled = true; btn.textContent = "Saving...";
@@ -755,10 +717,7 @@
         remarks: "",
         paymentDetails
       });
-      if (!data.success) {
-        showToast("posToast", data.message || "Save failed.", true);
-        return;
-      }
+      if (!data.success) { showToast("posToast", data.message || "Save failed.", true); return; }
       lastReceipt = data.receipt;
       document.getElementById("headerReceipt").textContent = "#" + (data.nextReceiptNo || "-----");
       document.getElementById("panelReceipt").textContent = "Receipt #" + (data.nextReceiptNo || "-----");
@@ -791,6 +750,34 @@
   }
   function openReceiptModal() { if (lastReceipt) document.getElementById("receiptModal").classList.add("open"); }
   function closeReceiptModal() { document.getElementById("receiptModal").classList.remove("open"); }
+
+  /* ADMIN: ADD CUSTOMER */
+  function openAddCustomerModal() {
+    document.getElementById("newCustName").value = "";
+    document.getElementById("newCustRemarks").value = "";
+    hideToast("custToast");
+    document.getElementById("custModal").classList.add("open");
+  }
+  function closeAddCustomerModal() { document.getElementById("custModal").classList.remove("open"); }
+  async function confirmAddCustomer() {
+    const name = document.getElementById("newCustName").value.trim();
+    const remarks = document.getElementById("newCustRemarks").value.trim();
+    if (!name) { showToast("custToast", "Please enter a customer/payee name.", true); return; }
+    const btn = document.getElementById("confirmAddCustBtn");
+    btn.disabled = true; btn.textContent = "Saving...";
+    try {
+      const data = await callApi("addCustomer", { pin: sessionPin, customerName: name, remarks });
+      if (!data.success) { showToast("custToast", data.message, true); return; }
+      customers = data.customers || customers;
+      renderCustomers();
+      showToast("custToast", data.message, false);
+      setTimeout(() => closeAddCustomerModal(), 900);
+    } catch (err) {
+      showToast("custToast", "Error: " + err.message, true);
+    } finally {
+      btn.disabled = false; btn.textContent = "Save Customer";
+    }
+  }
 
   async function loadHistory() {
     const list = document.getElementById("histList");
