@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fine Cut POS — v1.0</title>
+  <title>Fine Cut POS — v1.1</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { margin: 0; padding: 14px; background: #f1f5f9; color: #0f172a; }
@@ -130,7 +130,7 @@
       <button class="tab-btn" id="tabHist" onclick="switchTab('hist')">Recent Sales</button>
     </div>
 
-    <!-- POS ENTRY -->
+    <!-- POS ENTRY (CASHIER ONLY) -->
     <div id="posPanel" class="card">
       <div class="grid-2">
         <div>
@@ -194,7 +194,7 @@
     </div>
   </div>
 
-  <div class="footer-ver">Fine Cut POS • v1.0</div>
+  <div class="footer-ver">Fine Cut POS • v1.1</div>
 </div>
 
 <!-- RECEIPT MODAL (VIEW / SCREENSHOT / PRINT) -->
@@ -309,10 +309,12 @@
       document.getElementById("appView").style.display = "block";
       document.getElementById("saleDate").value = getTodayISO();
 
-      if (currentUser.role !== "CASHIER" && currentUser.role !== "ADMIN") {
+      if (currentUser.role !== "CASHIER") {
         document.getElementById("tabPos").style.display = "none";
         switchTab("hist");
       } else {
+        document.getElementById("tabPos").style.display = "block";
+        switchTab("pos");
         loadCatalog();
       }
     } catch (err) {
@@ -333,6 +335,9 @@
   }
 
   function switchTab(tab) {
+    if (tab === "pos" && (!currentUser || currentUser.role !== "CASHIER")) {
+      tab = "hist";
+    }
     document.getElementById("tabPos").classList.toggle("active", tab === "pos");
     document.getElementById("tabHist").classList.toggle("active", tab === "hist");
     document.getElementById("posPanel").style.display = tab === "pos" ? "block" : "none";
@@ -409,7 +414,7 @@
       showToast("posToast", "Please add at least one item.", true);
       return;
     }
-    const { total, cash, gcash, change } = recalcTotals();
+    const { cash, gcash, change } = recalcTotals();
     const type = document.getElementById("saleType").value;
     const client = document.getElementById("clientName").value.trim() || "WALK-IN";
     const date = isoToMMDDYYYY(document.getElementById("saleDate").value);
