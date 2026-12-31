@@ -2,235 +2,669 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fine Cut POS — v2.1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fine Cut POS — v2.2</title>
   <style>
     :root {
-      --brown: #8b5a2b;
-      --brown-dark: #6f451e;
-      --cream: #faf6f0;
+      --primary: #8b1e24;       /* Deep Butcher Burgundy (distinct from Quick-N-Go brown) */
+      --primary-dark: #6b1419;
+      --primary-soft: #fdf2f2;
+      --bg: #f4f6f8;
       --card: #ffffff;
-      --border: #e5ddd3;
-      --text: #1f2937;
-      --muted: #6b7280;
+      --border: #d8dee4;
+      --text: #111827;
+      --muted: #4b5563;
       --danger: #b91c1c;
       --green-bg: #ecfdf5;
-      --green-text: #047857;
+      --green-text: #065f46;
     }
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; background: var(--cream); color: var(--text); }
 
-    /* LOGIN SCREEN */
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* ==================== LOGIN SCREEN ==================== */
     .login-wrap {
-      min-height: 100vh; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; padding: 20px;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
     .login-card {
-      width: 100%; max-width: 340px; background: var(--card);
-      border: 1px solid var(--border); border-radius: 16px;
-      padding: 26px 22px; text-align: center;
-      box-shadow: 0 8px 28px rgba(0,0,0,0.06);
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.08);
     }
-    .login-title { color: var(--brown); font-size: 24px; font-weight: bold; margin: 0 0 4px; }
-    .login-sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
-    .pin-dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; }
+    .login-title {
+      color: var(--primary);
+      font-size: 28px;
+      font-weight: bold;
+      margin: 0 0 6px;
+    }
+    .login-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 20px;
+    }
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
     .pin-dot {
-      width: 14px; height: 14px; border-radius: 50%;
-      border: 2px solid var(--brown); background: transparent;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2.5px solid var(--primary);
+      background: transparent;
       transition: all 0.12s ease;
     }
-    .pin-dot.filled { background: var(--brown); }
-    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .key-btn {
-      padding: 14px 0; font-size: 18px; font-weight: bold;
-      background: #fff; color: #111827; border: 1px solid var(--border);
-      border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    .pin-dot.filled { background: var(--primary); }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
     }
-    .key-btn:active { background: #f3ede4; transform: scale(0.97); }
-    .key-ok { background: var(--brown); color: #fff; border-color: var(--brown); }
+    .key-btn {
+      padding: 16px 0;
+      font-size: 22px;
+      font-weight: bold;
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 54px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .key-btn:active { background: var(--primary-soft); transform: scale(0.97); }
+    .key-ok {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .key-ok:active { background: var(--primary-dark); }
     .remember-box {
-      margin-top: 14px; text-align: left; background: #faf8f5;
-      border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+      margin-top: 16px;
+      text-align: left;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
     }
     .remember-label {
-      display: flex; align-items: center; gap: 8px; font-size: 12px;
-      font-weight: bold; color: var(--text); cursor: pointer; margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--text);
+      cursor: pointer;
+      margin: 0;
     }
-    .remember-label input { width: 15px; height: 15px; margin: 0; cursor: pointer; }
-    .security-note { font-size: 10.5px; color: var(--muted); margin: 5px 0 0 23px; line-height: 1.35; }
+    .remember-label input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .security-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 6px 0 0 28px;
+      line-height: 1.4;
+    }
 
-    /* TOP HEADER */
+    /* ==================== TOP HEADER BAR ==================== */
     .topbar {
-      background: var(--brown); color: #fff; padding: 10px 16px;
-      position: sticky; top: 0; z-index: 100;
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
     .topbar-row {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; flex-wrap: wrap;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
     }
-    .brand { font-size: 18px; font-weight: bold; }
-    .brand span { font-size: 14px; font-weight: normal; opacity: 0.9; margin-left: 6px; }
-    .user-area { display: flex; align-items: center; gap: 8px; }
+    .brand {
+      font-size: 20px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .brand span {
+      font-size: 15px;
+      font-weight: normal;
+      opacity: 0.92;
+      margin-left: 4px;
+    }
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
     .user-pill {
-      background: rgba(255,255,255,0.18); padding: 5px 12px;
-      border-radius: 999px; font-size: 11.5px; font-weight: bold;
+      background: rgba(255,255,255,0.2);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
     }
     .exit-btn {
-      background: rgba(255,255,255,0.22); color: #fff; border: none;
-      padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer;
+      background: rgba(255,255,255,0.26);
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 34px;
     }
-    .nav-tabs { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      width: 100%;
+    }
     .tab-pill {
-      background: rgba(255,255,255,0.16); color: #fff; border: none;
-      padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 38px;
     }
-    .tab-pill.active { background: #fff; color: var(--brown); }
+    .tab-pill.active {
+      background: #fff;
+      color: var(--primary);
+    }
     .icon-btn {
-      background: rgba(255,255,255,0.16); color: #fff; border: none;
-      padding: 7px 11px; border-radius: 8px; font-size: 14px; cursor: pointer;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 38px;
     }
 
-    /* SPLIT PANE */
+    /* ==================== DESKTOP SPLIT-PANE ==================== */
     .pos-layout {
-      display: grid; grid-template-columns: 1fr 410px; gap: 14px;
-      padding: 14px; max-width: 1440px; margin: 0 auto; align-items: start;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 420px;
+      gap: 14px;
+      padding: 14px;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      align-items: start;
     }
     .panel {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      width: 100%;
+      min-width: 0;
     }
-    .catalog-panel { max-height: calc(100vh - 115px); overflow-y: auto; }
+    .catalog-panel {
+      max-height: calc(100vh - 118px);
+      overflow-y: auto;
+    }
     .search-input {
-      width: 100%; padding: 10px 12px; font-size: 14px;
-      border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px;
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #fff;
     }
     .cat-bar {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      width: 100%;
     }
+    .cat-bar::-webkit-scrollbar { height: 4px; }
     .cat-pill {
-      white-space: nowrap; padding: 6px 13px; border-radius: 999px;
-      border: 1px solid var(--border); background: #fff; color: var(--text);
-      font-size: 11.5px; font-weight: bold; cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 36px;
     }
-    .cat-pill.active { background: var(--brown); color: #fff; border-color: var(--brown); }
-    .item-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .cat-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
     .item-card {
-      border: 1px solid var(--border); border-radius: 12px; padding: 11px;
-      display: flex; flex-direction: column; justify-content: space-between; background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #fff;
+      min-width: 0;
     }
     .cat-tag {
-      display: inline-block; align-self: flex-start; font-size: 9.5px; font-weight: bold;
-      color: var(--brown); background: #f3ede4; padding: 2px 7px; border-radius: 4px; margin-bottom: 6px;
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 10.5px;
+      font-weight: bold;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 8px;
+      border-radius: 5px;
+      margin-bottom: 6px;
     }
-    .item-name { font-size: 12.5px; font-weight: bold; min-height: 32px; line-height: 1.25; }
-    .item-meta { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; font-size: 13px; }
-    .item-price { font-weight: bold; color: #111827; }
-    .item-stock { font-size: 11px; color: var(--muted); }
-    .item-stock.low { color: var(--danger); font-weight: bold; }
+    .item-name {
+      font-size: 14px;
+      font-weight: bold;
+      min-height: 36px;
+      line-height: 1.25;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .item-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .item-price {
+      font-size: 16px;
+      font-weight: bold;
+      color: #000;
+    }
+    .item-stock {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: bold;
+    }
+    .item-stock.low { color: var(--danger); }
     .add-btn {
-      width: 100%; background: var(--brown); color: #fff; border: none;
-      padding: 8px; border-radius: 8px; font-size: 12.5px; font-weight: bold; cursor: pointer;
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 8px;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 44px;
     }
+    .add-btn:active { background: var(--primary-dark); }
 
-    /* RIGHT PANE */
-    .cart-panel { position: sticky; top: 96px; }
-    .receipt-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 8px; font-size: 13.5px; font-weight: bold;
+    /* ==================== RIGHT PANE (RECEIPT / PAYMENT) ==================== */
+    .cart-panel {
+      position: sticky;
+      top: 106px;
     }
-    .today-total { color: var(--brown); font-size: 13px; }
+    .receipt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 15px;
+      font-weight: bold;
+    }
+    .today-total {
+      color: var(--primary);
+      font-size: 15px;
+    }
     .cust-select {
-      width: 100%; padding: 9px 11px; font-size: 13.5px;
-      border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #fff;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #fff;
+      color: var(--text);
+      min-height: 46px;
     }
     .cart-box {
-      min-height: 90px; max-height: 210px; overflow-y: auto;
-      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-      padding: 8px 0; margin-bottom: 10px;
+      min-height: 90px;
+      max-height: 240px;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+      margin-bottom: 12px;
     }
-    .cart-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 0; }
+    .cart-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+      padding: 26px 0;
+    }
     .cart-row {
-      display: grid; grid-template-columns: 1fr 68px 72px 26px;
-      gap: 5px; align-items: center; padding: 5px 0; border-bottom: 1px dashed #ebe4da;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 78px 80px 34px;
+      gap: 6px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed #d8dee4;
     }
-    .cart-row input { width: 100%; padding: 5px 6px; font-size: 12px; border: 1px solid var(--border); border-radius: 6px; }
+    .cart-row-name {
+      font-size: 14px;
+      font-weight: bold;
+      word-break: break-word;
+    }
+    .cart-row input {
+      width: 100%;
+      padding: 8px 6px;
+      font-size: 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      text-align: right;
+    }
     .del-btn {
-      background: #fee2e2; color: var(--danger); border: none;
-      width: 24px; height: 24px; border-radius: 6px; font-weight: bold; cursor: pointer;
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      width: 34px;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
     }
     .total-bar {
-      background: var(--brown); color: #fff; border-radius: 10px;
-      padding: 12px 14px; display: flex; justify-content: space-between;
-      align-items: center; font-size: 17px; font-weight: bold; margin-bottom: 10px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 12px;
     }
-    .tender-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .tender-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 961px) {
+      .tender-grid { grid-template-columns: repeat(4, 1fr); }
+    }
     .tender-btn {
-      background: #fff; border: 1px solid var(--border); border-radius: 7px;
-      padding: 7px 4px; font-size: 11px; font-weight: bold; color: #1d4ed8; cursor: pointer;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 10px 6px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #1d4ed8;
+      cursor: pointer;
+      min-height: 42px;
     }
-    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .pay-field label { display: block; font-size: 10px; font-weight: bold; color: var(--muted); margin-bottom: 3px; }
-    .pay-field input { width: 100%; padding: 8px 10px; font-size: 13px; border: 1px solid var(--border); border-radius: 8px; }
+    .tender-btn:active { background: #eff6ff; }
+    .pay-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .pay-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: bold;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .pay-field input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+    }
     .change-bar {
-      background: var(--green-bg); color: var(--green-text);
-      border-radius: 9px; padding: 10px 12px; margin: 10px 0;
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 15px; font-weight: bold;
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1.5px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 17px;
+      font-weight: bold;
     }
-    .action-row { display: grid; grid-template-columns: 100px 1fr; gap: 8px; }
+    .action-row {
+      display: grid;
+      grid-template-columns: 104px 1fr;
+      gap: 10px;
+    }
     .btn-clear {
-      background: #fff; border: 1px solid var(--border); border-radius: 9px;
-      padding: 11px; font-size: 13.5px; font-weight: bold; cursor: pointer;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 48px;
+      color: var(--text);
     }
     .btn-save {
-      background: var(--brown); color: #fff; border: none; border-radius: 9px;
-      padding: 11px; font-size: 14px; font-weight: bold; cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 48px;
     }
     .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-last {
-      width: 100%; margin-top: 8px; background: #f3ede4; color: var(--brown);
-      border: 1px solid var(--border); border-radius: 8px; padding: 8px;
-      font-size: 12.5px; font-weight: bold; cursor: pointer; display: none;
+      width: 100%;
+      margin-top: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1.5px solid #fecaca;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
     }
 
-    /* HISTORY VIEW */
-    .history-wrap { max-width: 960px; margin: 14px auto; padding: 0 14px; }
+    /* ==================== HISTORY VIEW ==================== */
+    .history-wrap {
+      max-width: 960px;
+      margin: 12px auto;
+      padding: 0 12px;
+      width: 100%;
+    }
     .hist-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .void-badge { background: #fee2e2; color: var(--danger); font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 4px; }
-    .btn-sm { padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: bold; border: 1px solid var(--border); background: #fff; cursor: pointer; }
+    .void-badge {
+      background: #fee2e2;
+      color: var(--danger);
+      font-size: 11.5px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 5px;
+      margin-left: 6px;
+    }
+    .btn-sm {
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: bold;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      min-height: 40px;
+    }
     .btn-void { background: #dc2626; color: #fff; border-color: #dc2626; }
-    .btn-add-cust { background: var(--brown); color: #fff; border-color: var(--brown); }
+    .btn-add-cust { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* TOAST */
-    .toast { margin-top: 10px; padding: 9px 11px; border-radius: 8px; font-size: 12.5px; text-align: center; display: none; }
+    /* ==================== TOAST & FOOTER ==================== */
+    .toast {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+      display: none;
+    }
     .toast.ok { display: block; background: #dcfce7; color: #166534; }
     .toast.err { display: block; background: #fee2e2; color: #991b1b; }
-    .footer-ver { text-align: center; font-size: 11px; color: var(--muted); padding: 14px; }
+    .footer-ver {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 16px;
+    }
 
-    /* MODALS */
+    /* ==================== MODALS ==================== */
     .modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.68);
-      z-index: 1000; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
     }
     .modal-overlay.open { display: flex; }
-    .modal-box { background: #fff; border-radius: 12px; padding: 14px; width: 100%; max-width: 360px; box-shadow: 0 12px 30px rgba(0,0,0,0.35); }
-    #receipt-area { background: #fff; color: #000; font-family: "Courier New", monospace; font-size: 12px; line-height: 1.35; padding: 12px; border: 1px dashed #6b7280; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      width: 100%;
+      max-width: 370px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+    #receipt-area {
+      background: #fff;
+      color: #000;
+      font-family: "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.4;
+      padding: 12px;
+      border: 1px dashed #6b7280;
+    }
     .r-center { text-align: center; }
     .r-bold { font-weight: bold; }
     .r-line { border-top: 1px dashed #000; margin: 7px 0; }
     .r-row { display: flex; justify-content: space-between; gap: 8px; margin: 2px 0; }
-    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-
-    @media (max-width: 960px) {
-      .pos-layout { grid-template-columns: 1fr; padding: 10px; gap: 10px; }
-      .catalog-panel { max-height: none; overflow: visible; }
-      .item-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .cart-panel { position: static; }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
     }
+
+    /* ==================== MOBILE STACKED VIEW ==================== */
+    @media (max-width: 960px) {
+      .pos-layout {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 10px;
+        gap: 12px;
+      }
+      .catalog-panel {
+        max-height: none;
+        overflow: visible;
+        padding: 12px;
+      }
+      .item-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .item-card { padding: 10px; }
+      .item-name { font-size: 13.5px; min-height: 34px; }
+      .cart-panel {
+        position: static;
+        padding: 14px;
+      }
+      .cart-row {
+        grid-template-columns: minmax(0, 1fr) 68px 70px 34px;
+      }
+    }
+
     @media print {
       @page { margin: 0; size: 58mm auto; }
       body { background: #fff; padding: 0; margin: 0; }
@@ -277,7 +711,7 @@
     </div>
     <div id="loginToast" class="toast"></div>
   </div>
-  <div class="footer-ver">Fine Cut POS • v2.1</div>
+  <div class="footer-ver">Fine Cut POS • v2.2</div>
 </div>
 
 <!-- MAIN APP -->
@@ -297,7 +731,7 @@
     </div>
   </header>
 
-  <!-- POS SPLIT-PANE / MOBILE STACK -->
+  <!-- POS SPLIT-PANE (DESKTOP) / FULL-WIDTH STACKED (MOBILE) -->
   <div id="posView" class="pos-layout">
     <section class="panel catalog-panel">
       <input type="text" id="searchInput" class="search-input" placeholder="Search items..." oninput="renderCatalog()" />
@@ -311,7 +745,6 @@
         <span class="today-total">My Today: <span id="myTodayDisplay">₱0.00</span></span>
       </div>
 
-      <!-- Default BLANK dropdown populated from 'Sales Record'!D2:D -->
       <select id="clientSelect" class="cust-select">
         <option value="">-- Select Customer / Payee --</option>
       </select>
@@ -338,7 +771,7 @@
         <div class="pay-field"><label>CREDIT CARD</label><input type="number" id="payCard" min="0" step="0.01" value="0" oninput="recalcTotals()" /></div>
         <div class="pay-field"><label>BANK TRANSFER</label><input type="number" id="payBank" min="0" step="0.01" value="0" oninput="recalcTotals()" /></div>
       </div>
-      <div class="pay-field" style="margin-bottom:8px;">
+      <div class="pay-field" style="margin-bottom:10px;">
         <label>CREDIT (UTANG / CHARGE)</label>
         <input type="number" id="payCredit" min="0" step="0.01" value="0" oninput="recalcTotals()" />
       </div>
@@ -360,25 +793,25 @@
   <!-- SALES HISTORY VIEW -->
   <div id="histView" class="history-wrap" style="display:none;">
     <div class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
-        <strong id="histTitle">Sales History</strong>
-        <div style="display:flex;gap:6px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
+        <strong id="histTitle" style="font-size:17px;">Sales History</strong>
+        <div style="display:flex;gap:8px;">
           <button class="btn-sm btn-add-cust" id="addCustomerBtn" style="display:none;" onclick="openAddCustomerModal()">+ Add Customer</button>
           <button class="btn-sm" onclick="loadHistory()">↻ Refresh</button>
         </div>
       </div>
-      <div id="histList" style="color:var(--muted);font-size:13px;">Loading...</div>
+      <div id="histList" style="color:var(--muted);font-size:14px;">Loading...</div>
     </div>
   </div>
 
-  <div class="footer-ver">Fine Cut POS • v2.1</div>
+  <div class="footer-ver">Fine Cut POS • v2.2</div>
 </div>
 
 <!-- RECEIPT MODAL -->
 <div class="modal-overlay" id="receiptModal">
   <div class="modal-box">
     <div id="receipt-area">
-      <div class="r-center r-bold" style="font-size:14px;">FINE CUT</div>
+      <div class="r-center r-bold" style="font-size:15px;">FINE CUT</div>
       <div class="r-center">Cashier's Copy / Gate Pass</div>
       <div class="r-line"></div>
       <div class="r-row"><span>TRANS #:</span><span id="r-trans">-</span></div>
@@ -389,17 +822,17 @@
       <div id="r-items"></div>
       <div class="r-line"></div>
       <div class="r-row"><span>TOTAL WT:</span><span id="r-weight">0.00 kg</span></div>
-      <div class="r-row r-bold" style="font-size:13.5px;"><span>TOTAL:</span><span id="r-total">₱0.00</span></div>
-      <div class="r-row" style="font-size:11px;"><span>PAYMENT:</span><span id="r-pay">-</span></div>
+      <div class="r-row r-bold" style="font-size:14.5px;"><span>TOTAL:</span><span id="r-total">₱0.00</span></div>
+      <div class="r-row" style="font-size:11.5px;"><span>PAYMENT:</span><span id="r-pay">-</span></div>
       <div class="r-line"></div>
-      <div class="r-center" style="font-size:10px;">Encoded by: <span id="r-by">-</span></div>
-      <div class="r-center" style="font-size:10px;">Thank you for your purchase!</div>
+      <div class="r-center" style="font-size:10.5px;">Encoded by: <span id="r-by">-</span></div>
+      <div class="r-center" style="font-size:10.5px;">Thank you for your purchase!</div>
     </div>
     <div class="modal-actions no-print">
       <button class="btn-save" style="background:#2563eb;" onclick="window.print()">Print Receipt</button>
       <button class="btn-clear" onclick="closeReceiptModal()">Close</button>
     </div>
-    <div class="no-print r-center" style="font-size:11px;color:var(--muted);margin-top:7px;">
+    <div class="no-print r-center" style="font-size:12px;color:var(--muted);margin-top:8px;">
       No printer? Screenshot the receipt box above.
     </div>
   </div>
@@ -409,7 +842,7 @@
 <div class="modal-overlay" id="custModal">
   <div class="modal-box no-print">
     <h3 style="margin:0 0 6px;">Add Approved Customer</h3>
-    <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
+    <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">
       Saves a zero-value registration row to <strong>Sales Record</strong> so this customer appears in the Cashier dropdown.
     </p>
     <input type="text" id="newCustName" class="cust-select" placeholder="Customer / Payee Full Name" />
@@ -426,8 +859,8 @@
 <div class="modal-overlay" id="voidModal">
   <div class="modal-box no-print">
     <h3 style="margin:0 0 6px;">Void Transaction <span id="v-trans"></span></h3>
-    <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">Records are never deleted. Remarks are required.</p>
-    <textarea id="voidRemarks" rows="3" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;" placeholder="Enter reason for voiding..."></textarea>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 8px;">Records are never deleted. Remarks are required.</p>
+    <textarea id="voidRemarks" rows="3" style="width:100%;padding:10px;font-size:15px;border:1.5px solid var(--border);border-radius:8px;" placeholder="Enter reason for voiding..."></textarea>
     <div id="voidToast" class="toast"></div>
     <div class="modal-actions">
       <button class="btn-save" style="background:#dc2626;" id="confirmVoidBtn" onclick="confirmVoid()">Confirm Void</button>
@@ -603,7 +1036,7 @@
     });
     const grid = document.getElementById("itemGrid");
     if (filtered.length === 0) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px;">No matching items.</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px;font-size:15px;">No matching items.</div>`;
       return;
     }
     grid.innerHTML = filtered.map(it => {
@@ -654,9 +1087,9 @@
     }
     box.innerHTML = cart.map((c, i) => `
       <div class="cart-row">
-        <div style="font-size:12px;font-weight:bold;">${c.name}</div>
+        <div class="cart-row-name">${c.name}</div>
         <input type="number" min="0" step="0.01" value="${c.qty}" oninput="updateCart(${i},'qty',this.value)" title="Weight (kg)" />
-        <input type="number" min="0" step="0.01" value="${c.price}" readonly title="Price (locked)" style="background:#f9fafb;" />
+        <input type="number" min="0" step="0.01" value="${c.price}" readonly title="Price (locked)" style="background:#f3f4f6;" />
         <button type="button" class="del-btn" onclick="removeCart(${i})">×</button>
       </div>
     `).join("");
@@ -745,13 +1178,12 @@
     document.getElementById("r-by").textContent = r.encodedBy || "-";
     document.getElementById("r-items").innerHTML = (r.items || []).map(it => `
       <div class="r-row r-bold"><span>${it.name}</span><span>₱${fmtMoney(it.amount)}</span></div>
-      <div style="font-size:10px;margin-bottom:3px;">${fmtWt(it.qty)} kg × ₱${fmtMoney(it.price)}</div>
+      <div style="font-size:11px;margin-bottom:4px;">${fmtWt(it.qty)} kg × ₱${fmtMoney(it.price)}</div>
     `).join("");
   }
   function openReceiptModal() { if (lastReceipt) document.getElementById("receiptModal").classList.add("open"); }
   function closeReceiptModal() { document.getElementById("receiptModal").classList.remove("open"); }
 
-  /* ADMIN: ADD CUSTOMER */
   function openAddCustomerModal() {
     document.getElementById("newCustName").value = "";
     document.getElementById("newCustRemarks").value = "";
@@ -795,14 +1227,14 @@
       list.innerHTML = data.records.map(r => `
         <div class="hist-card">
           <div>
-            <strong>#${r.transId} — ${r.client}</strong>
+            <strong style="font-size:15px;">#${r.transId} — ${r.client}</strong>
             ${r.status === "VOID" ? `<span class="void-badge">VOID</span>` : ""}
-            <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+            <div style="font-size:13px;color:var(--muted);margin-top:4px;">
               ${r.date} ${r.time || ""} • ${r.type} • ${fmtWt(r.weight)} kg • <strong>₱${fmtMoney(r.total)}</strong>
             </div>
-            ${r.remarks ? `<div style="font-size:11.5px;color:var(--muted);">Remarks: ${r.remarks}</div>` : ""}
+            ${r.remarks ? `<div style="font-size:12.5px;color:var(--muted);">Remarks: ${r.remarks}</div>` : ""}
           </div>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:8px;">
             <button class="btn-sm" onclick='viewHistReceipt(${JSON.stringify(r).replace(/'/g, "&#39;")})'>View / Print</button>
             ${currentUser.role === "ADMIN" && r.status !== "VOID" ? `<button class="btn-sm btn-void" onclick="openVoidModal('${r.transId}')">Void</button>` : ""}
           </div>
