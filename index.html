@@ -1,723 +1,515 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fine Cut POS — v1.2</title>
-  <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; padding: 14px; background: #f1f5f9; color: #0f172a; }
-    .container { max-width: 540px; margin: 0 auto; }
-    .card {
-      background: #fff; padding: 18px; border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 14px;
-    }
-    h1, h2, h3 { margin: 0 0 10px; }
-    .muted { color: #64748b; font-size: 13px; }
-    label { display: block; font-size: 12px; font-weight: bold; margin: 10px 0 4px; color: #334155; }
-    input, select, textarea {
-      width: 100%; padding: 10px; font-size: 15px;
-      border: 1px solid #cbd5e1; border-radius: 8px; background: #fff;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn {
-      width: 100%; padding: 12px; border: none; border-radius: 8px;
-      font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px;
-    }
-    .btn-primary { background: #16a34a; color: #fff; }
-    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-blue { background: #2563eb; color: #fff; }
-    .btn-dark { background: #1e293b; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-light { background: #e2e8f0; color: #0f172a; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; margin-top: 0; width: auto; }
+/**
+ * Fine Cut Receipt Generator 2026-Q2, Q3 & Q4
+ * Code.gs — v2.0 (Quick-N-Go Layout Standard + G420 Master Core Rules)
+ * Preserves newButton() untouched + adds full doPost(e) JSON API for GitHub Pages
+ */
 
-    /* Visual Keypad PIN Login (No <input type="password">) */
-    .login-card {
-      max-width: 360px; margin: 28px auto 0; text-align: center;
-      padding: 26px 22px; border-radius: 16px;
-    }
-    .pin-dots {
-      display: flex; justify-content: center; gap: 12px; margin: 18px 0 20px;
-    }
-    .pin-dot {
-      width: 16px; height: 16px; border-radius: 50%;
-      border: 2px solid #0f172a; background: transparent;
-      transition: background 0.12s ease, transform 0.12s ease;
-    }
-    .pin-dot.filled { background: #16a34a; border-color: #16a34a; transform: scale(1.08); }
-    .keypad {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-      margin-bottom: 14px;
-    }
-    .key-btn {
-      padding: 15px 0; font-size: 20px; font-weight: bold;
-      background: #f8fafc; color: #0f172a;
-      border: 1px solid #cbd5e1; border-radius: 10px;
-      cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
-      transition: background 0.1s ease;
-    }
-    .key-btn:active { background: #e2e8f0; transform: scale(0.97); }
-    .key-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .key-clear { background: #f1f5f9; color: #475569; }
-    .key-ok { background: #16a34a; color: #fff; border-color: #16a34a; }
-    .key-ok:active { background: #15803d; }
+// ============================================================
+// 1. EXISTING OFFICE FUNCTION (UNTOUCHED)
+// ============================================================
+function newButton() {
 
-    .remember-wrap {
-      text-align: left; background: #f8fafc; border: 1px solid #e2e8f0;
-      border-radius: 8px; padding: 10px 12px; margin-top: 8px;
-    }
-    .remember-label {
-      display: flex; align-items: center; gap: 8px;
-      margin: 0; font-size: 13px; font-weight: bold; color: #1e293b; cursor: pointer;
-    }
-    .remember-label input[type="checkbox"] {
-      width: 16px; height: 16px; margin: 0; cursor: pointer; flex-shrink: 0;
-    }
-    .security-note {
-      font-size: 11px; color: #64748b; line-height: 1.4;
-      margin: 6px 0 0 24px;
-    }
+  var ss        = SpreadsheetApp.getActiveSpreadsheet();
+  var formSS    = ss.getSheetByName("Receipt");
+  var datasheet = ss.getSheetByName("Sales Record");
 
-    .top-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; gap: 8px;
-    }
-    .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 999px;
-      font-size: 11px; font-weight: bold; background: #e0f2fe; color: #0369a1;
-    }
-    .cart-item {
-      display: grid; grid-template-columns: 1fr 74px 78px 34px; gap: 6px;
-      align-items: center; padding: 8px 0; border-bottom: 1px solid #e2e8f0;
-    }
-    .summary-box {
-      background: #f8fafc; padding: 12px; border-radius: 8px;
-      margin-top: 12px; font-size: 14px; border: 1px solid #e2e8f0;
-    }
-    .summary-row { display: flex; justify-content: space-between; margin: 4px 0; }
-    .summary-total { font-size: 18px; font-weight: bold; color: #0f172a; }
-    .toast {
-      margin-top: 10px; padding: 10px; border-radius: 8px;
-      font-size: 13px; text-align: center; display: none;
-    }
-    .toast.ok { display: block; background: #dcfce7; color: #166534; }
-    .toast.err { display: block; background: #fee2e2; color: #991b1b; }
-    .footer-ver { text-align: center; font-size: 11px; color: #94a3b8; margin-top: 18px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-    .tab-btn {
-      flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #cbd5e1;
-      background: #fff; font-weight: bold; cursor: pointer; font-size: 13px;
-    }
-    .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .hist-row {
-      padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px;
-      margin-bottom: 8px; font-size: 13px;
-    }
-    .void-tag { background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+  var ui = SpreadsheetApp.getUi();
 
-    /* Receipt Modal (Screenshot-Ready + Printable) */
-    .modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.72);
-      z-index: 1000; align-items: center; justify-content: center;
-      padding: 14px; overflow-y: auto;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal-box {
-      background: #fff; border-radius: 12px; padding: 14px;
-      width: 100%; max-width: 360px; box-shadow: 0 12px 32px rgba(0,0,0,0.35);
-    }
-    #receipt-area {
-      background: #fff; color: #000; font-family: "Courier New", monospace;
-      font-size: 12px; line-height: 1.35; padding: 12px;
-      border: 1px dashed #64748b;
-    }
-    .r-center { text-align: center; }
-    .r-bold { font-weight: bold; }
-    .r-line { border-top: 1px dashed #000; margin: 7px 0; }
-    .r-row { display: flex; justify-content: space-between; gap: 8px; margin: 2px 0; }
-    .r-total { font-size: 14px; font-weight: bold; }
-    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  var response = ui.alert(
+    'OKAY NA PO BA? NA PRINT NA PO BA?',
+    ui.ButtonSet.YES_NO
+  );
 
-    @media print {
-      @page { margin: 0; size: 58mm auto; }
-      body { background: #fff; padding: 0; margin: 0; }
-      .no-print { display: none !important; }
-      .modal-overlay { position: static !important; background: none !important; padding: 0 !important; display: block !important; }
-      .modal-box { box-shadow: none !important; padding: 0 !important; max-width: none !important; border-radius: 0 !important; }
-      #receipt-area { border: none !important; width: 58mm; padding: 3mm; font-size: 11px; }
-    }
-  </style>
-</head>
-<body>
-
-<div class="container no-print">
-
-  <!-- LOGIN VIEW (VISUAL KEYPAD + OPTIONAL REMEMBER ME) -->
-  <div id="loginView" class="card login-card">
-    <h2 style="margin-bottom:4px;">Fine Cut POS</h2>
-    <p class="muted" style="margin:0;">Enter your 6-digit PIN (keypad or keyboard)</p>
-
-    <div class="pin-dots" id="pinDots" aria-label="PIN progress">
-      <span class="pin-dot"></span>
-      <span class="pin-dot"></span>
-      <span class="pin-dot"></span>
-      <span class="pin-dot"></span>
-      <span class="pin-dot"></span>
-      <span class="pin-dot"></span>
-    </div>
-
-    <div class="keypad">
-      <button type="button" class="key-btn" onclick="pressDigit('1')">1</button>
-      <button type="button" class="key-btn" onclick="pressDigit('2')">2</button>
-      <button type="button" class="key-btn" onclick="pressDigit('3')">3</button>
-      <button type="button" class="key-btn" onclick="pressDigit('4')">4</button>
-      <button type="button" class="key-btn" onclick="pressDigit('5')">5</button>
-      <button type="button" class="key-btn" onclick="pressDigit('6')">6</button>
-      <button type="button" class="key-btn" onclick="pressDigit('7')">7</button>
-      <button type="button" class="key-btn" onclick="pressDigit('8')">8</button>
-      <button type="button" class="key-btn" onclick="pressDigit('9')">9</button>
-      <button type="button" class="key-btn key-clear" onclick="clearPin()">C</button>
-      <button type="button" class="key-btn" onclick="pressDigit('0')">0</button>
-      <button type="button" class="key-btn key-ok" id="loginBtn" onclick="doLogin()">OK</button>
-    </div>
-
-    <div class="remember-wrap">
-      <label class="remember-label" for="rememberPin">
-        <input type="checkbox" id="rememberPin" />
-        <span>Remember me on this device</span>
-      </label>
-      <p class="security-note">
-        Security reminder: Leave this unchecked on shared, cashier, or company devices to prevent unauthorized access to your account.
-      </p>
-    </div>
-
-    <div id="loginToast" class="toast"></div>
-  </div>
-
-  <!-- MAIN APP VIEW -->
-  <div id="appView" style="display:none;">
-    <div class="top-bar">
-      <div>
-        <strong id="userName"></strong>
-        <span class="badge" id="userRole"></span>
-      </div>
-      <button class="btn btn-light btn-sm" onclick="logout()">Log Out</button>
-    </div>
-
-    <div class="tabs">
-      <button class="tab-btn active" id="tabPos" onclick="switchTab('pos')">New Sale</button>
-      <button class="tab-btn" id="tabHist" onclick="switchTab('hist')">Recent Sales</button>
-    </div>
-
-    <!-- POS ENTRY (CASHIER ONLY) -->
-    <div id="posPanel" class="card">
-      <div class="grid-2">
-        <div>
-          <label for="saleDate">Date (MM-DD-YYYY)</label>
-          <input type="date" id="saleDate" />
-        </div>
-        <div>
-          <label for="saleType">Payment Type</label>
-          <select id="saleType">
-            <option value="CASH">CASH</option>
-            <option value="CREDIT">CREDIT</option>
-            <option value="GCASH">GCASH</option>
-            <option value="SPLIT">SPLIT</option>
-          </select>
-        </div>
-      </div>
-
-      <label for="clientName">Customer / Employee</label>
-      <input type="text" id="clientName" placeholder="e.g. WALK-IN or DANNY CABASA" />
-
-      <label for="itemPicker">Select Meat Cut (Auto-adds qty 1)</label>
-      <div style="display:flex; gap:6px;">
-        <select id="itemPicker"></select>
-        <button class="btn btn-dark btn-sm" onclick="addSelectedItem()">+ Add</button>
-      </div>
-
-      <div id="cartList" style="margin-top:10px;"></div>
-
-      <div class="grid-2" style="margin-top:8px;">
-        <div>
-          <label for="payCash">Cash Paid (₱)</label>
-          <input type="number" id="payCash" min="0" step="0.01" value="0" oninput="recalcTotals()" />
-        </div>
-        <div>
-          <label for="payGcash">GCash / Bank (₱)</label>
-          <input type="number" id="payGcash" min="0" step="0.01" value="0" oninput="recalcTotals()" />
-        </div>
-      </div>
-
-      <label for="saleRemarks">Remarks (optional)</label>
-      <input type="text" id="saleRemarks" placeholder="Notes if any" />
-
-      <div class="summary-box">
-        <div class="summary-row"><span>Total Weight:</span><strong id="sumWeight">0.00 kg</strong></div>
-        <div class="summary-row summary-total"><span>Total Amount:</span><span id="sumTotal">₱0.00</span></div>
-        <div class="summary-row"><span>Change (Sukli):</span><strong id="sumChange">₱0.00</strong></div>
-      </div>
-
-      <button class="btn btn-primary" id="saveSaleBtn" onclick="submitSale()">Save &amp; Show Receipt</button>
-      <button class="btn btn-light" id="viewLastBtn" style="display:none;" onclick="openReceiptModal()">View Last Receipt</button>
-      <div id="posToast" class="toast"></div>
-    </div>
-
-    <!-- RECENT SALES / ADMIN VOID -->
-    <div id="histPanel" class="card" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">Recent Transactions</h3>
-        <button class="btn btn-light btn-sm" onclick="loadHistory()">Refresh</button>
-      </div>
-      <div id="histList" class="muted">Loading...</div>
-    </div>
-  </div>
-
-  <div class="footer-ver">Fine Cut POS • v1.2</div>
-</div>
-
-<!-- RECEIPT MODAL (VIEW / SCREENSHOT / PRINT) -->
-<div class="modal-overlay" id="receiptModal">
-  <div class="modal-box">
-    <div id="receipt-area">
-      <div class="r-center r-bold" style="font-size:14px;">FINE CUT</div>
-      <div class="r-center">Cashier's Copy / Gate Pass</div>
-      <div class="r-line"></div>
-      <div class="r-row"><span>TRANS #:</span><span id="r-trans">-</span></div>
-      <div class="r-row"><span>DATE:</span><span id="r-date">-</span></div>
-      <div class="r-row"><span>TIME:</span><span id="r-time">-</span></div>
-      <div class="r-row"><span>TYPE:</span><span id="r-type">-</span></div>
-      <div class="r-row"><span>CLIENT:</span><span id="r-client">-</span></div>
-      <div class="r-line"></div>
-      <div id="r-items"></div>
-      <div class="r-line"></div>
-      <div class="r-row"><span>TOTAL WT:</span><span id="r-weight">0.00 kg</span></div>
-      <div class="r-row r-total"><span>TOTAL:</span><span id="r-total">₱0.00</span></div>
-      <div class="r-row" style="font-size:11px;"><span>PAYMENT:</span><span id="r-pay">-</span></div>
-      <div class="r-line"></div>
-      <div class="r-center" style="font-size:10px;">Encoded by: <span id="r-by">-</span></div>
-      <div class="r-center" style="font-size:10px;">Thank you for your purchase!</div>
-    </div>
-
-    <div class="modal-actions no-print">
-      <button class="btn btn-blue" style="margin-top:0;" onclick="window.print()">Print Receipt</button>
-      <button class="btn btn-light" style="margin-top:0;" onclick="closeReceiptModal()">Close</button>
-    </div>
-    <div class="muted r-center no-print" style="margin-top:8px; font-size:11px;">
-      No printer? Screenshot the receipt box above.
-    </div>
-  </div>
-</div>
-
-<!-- ADMIN VOID MODAL -->
-<div class="modal-overlay" id="voidModal">
-  <div class="modal-box no-print">
-    <h3>Void Transaction <span id="v-trans"></span></h3>
-    <p class="muted">Records are never deleted. Remarks are required.</p>
-    <label for="voidRemarks">Reason / Remarks</label>
-    <textarea id="voidRemarks" rows="2" placeholder="Enter reason for voiding..."></textarea>
-    <div id="voidToast" class="toast"></div>
-    <div class="modal-actions">
-      <button class="btn btn-danger" style="margin-top:0;" id="confirmVoidBtn" onclick="confirmVoid()">Confirm Void</button>
-      <button class="btn btn-light" style="margin-top:0;" onclick="closeVoidModal()">Cancel</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  // Deployed Google Apps Script Web App URL (/exec)
-  const API_URL = "https://script.google.com/macros/s/AKfycbxeFriVb8zMuE3F6B1F3s8GQ0m4hs0QPmNJ3NCrmXnD_uZa5pzSleZuacaIdmLV2EtMDg/exec";
-  const STORAGE_KEY_PIN = "fc_pos_remember_pin_v1";
-
-  let pinBuffer = "";
-  let sessionPin = "";
-  let currentUser = null;
-  let catalog = [];
-  let cart = [];
-  let lastReceipt = null;
-  let voidTargetId = "";
-  let isLoggingIn = false;
-
-  const fmtMoney = (n) => Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const fmtWt = (n) => Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-  function getTodayISO() {
-    const d = new Date();
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    return `${d.getFullYear()}-${mm}-${dd}`;
-  }
-  function isoToMMDDYYYY(iso) {
-    if (!iso) return "";
-    const parts = iso.split("-");
-    return parts.length === 3 ? `${parts[1]}-${parts[2]}-${parts[0]}` : iso;
+  if (response != ui.Button.YES) {
+    ui.alert("NOT SAVED");
+    return;
   }
 
-  function showToast(id, msg, isErr) {
-    const el = document.getElementById(id);
-    el.textContent = msg;
-    el.className = "toast " + (isErr ? "err" : "ok");
-  }
-  function hideToast(id) {
-    const el = document.getElementById(id);
-    if (el) el.style.display = "none";
-  }
+  var transId = formSS.getRange("L27").getValue();
+  var date    = formSS.getRange("C5").getValue();
+  var type    = formSS.getRange("A3").getValue();
+  var client  = formSS.getRange("C6").getValue();
 
-  async function callApi(action, extraData) {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(Object.assign({ action }, extraData || {}))
-    });
-    return await res.json();
-  }
+  var total   = formSS.getRange("L21").getValue();
+  var weight  = formSS.getRange("K27").getValue();
+  var stamp   = formSS.getRange("C27").getValue();
 
-  // Visual Keypad Logic
-  function updatePinDots() {
-    const dots = document.querySelectorAll("#pinDots .pin-dot");
-    dots.forEach((dot, idx) => {
-      dot.classList.toggle("filled", idx < pinBuffer.length);
-    });
-  }
+  var itemData = formSS.getRange("A9:D20").getValues();
+  var saveData = [];
 
-  function pressDigit(d) {
-    if (isLoggingIn || pinBuffer.length >= 6) return;
-    pinBuffer += d;
-    hideToast("loginToast");
-    updatePinDots();
-  }
+  itemData.forEach(function(row) {
+    var qty   = row[0];
+    var item  = row[2];
+    var price = row[3];
 
-  function backspacePin() {
-    if (isLoggingIn || pinBuffer.length === 0) return;
-    pinBuffer = pinBuffer.slice(0, -1);
-    updatePinDots();
-  }
-
-  function clearPin() {
-    if (isLoggingIn) return;
-    pinBuffer = "";
-    hideToast("loginToast");
-    updatePinDots();
-  }
-
-  // Physical Keyboard Support on Login Screen
-  document.addEventListener("keydown", function(e) {
-    const loginVisible = document.getElementById("loginView").style.display !== "none";
-    if (!loginVisible || isLoggingIn) return;
-    if (/^[0-9]$/.test(e.key)) {
-      pressDigit(e.key);
-    } else if (e.key === "Backspace") {
-      e.preventDefault();
-      backspacePin();
-    } else if (e.key === "Escape") {
-      clearPin();
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      doLogin();
+    if (qty != "" && item != "") {
+      var amount = qty * price;
+      saveData.push([
+        transId, date, type, client, item,
+        qty, price, amount, total, weight, stamp
+      ]);
     }
   });
 
-  async function doLogin(overridePin) {
-    const pin = typeof overridePin === "string" ? overridePin : pinBuffer;
-    if (!/^\d{6}$/.test(pin)) {
-      showToast("loginToast", "Please enter a valid 6-digit PIN.", true);
-      return;
+  if (saveData.length > 0) {
+    datasheet.getRange(
+      datasheet.getLastRow() + 1,
+      1,
+      saveData.length,
+      saveData[0].length
+    ).setValues(saveData);
+  }
+
+  formSS.getRange("A9:A20").clearContent();
+  formSS.getRange("C9:C20").clearContent();
+  formSS.getRange("C6").clearContent();
+  formSS.getRange("C5").clearContent();
+  formSS.getRange("A3").clearContent();
+
+  ui.alert("SAVED");
+}
+
+// ============================================================
+// 2. WEB APP BACKUP (doGet) & GITHUB PAGES API ROUTER (doPost)
+// ============================================================
+const APP_VERSION = "v2.0";
+const CACHE_KEY_CATALOG = "fc_catalog_v2";
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile("Index")
+    .setTitle("Fine Cut POS — " + APP_VERSION)
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    const body = JSON.parse(raw);
+    const action = String(body.action || "").trim();
+    let result;
+
+    switch (action) {
+      case "verifyPin":
+        result = verifyPin(body.pin);
+        break;
+      case "getBootstrap":
+        result = getBootstrap(body.pin);
+        break;
+      case "getCatalog":
+        result = getCatalog(body.pin, body.forceRefresh);
+        break;
+      case "saveSale":
+        result = saveSale(body);
+        break;
+      case "getRecentSales":
+        result = getRecentSales(body.pin, body.startDate, body.endDate);
+        break;
+      case "voidTransaction":
+        result = voidTransaction(body.pin, body.transId, body.remarks);
+        break;
+      default:
+        result = { success: false, message: "Unknown action: " + action };
     }
 
-    const btn = document.getElementById("loginBtn");
-    isLoggingIn = true;
-    btn.disabled = true;
-    btn.textContent = "...";
-    try {
-      const data = await callApi("verifyPin", { pin });
-      if (!data.success) {
-        localStorage.removeItem(STORAGE_KEY_PIN);
-        pinBuffer = "";
-        updatePinDots();
-        showToast("loginToast", data.message || "Invalid PIN.", true);
-        return;
-      }
+    return jsonResponse_(result);
+  } catch (err) {
+    return jsonResponse_({ success: false, message: "Server error: " + err.message });
+  }
+}
 
-      // Handle Remember Me preference
-      const rememberChecked = document.getElementById("rememberPin").checked;
-      if (rememberChecked || typeof overridePin === "string") {
-        localStorage.setItem(STORAGE_KEY_PIN, pin);
+function jsonResponse_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// ============================================================
+// 3. HELPERS (SANITIZATION, FORMATTING & AUDIT LOG)
+// ============================================================
+function cleanNum_(val) {
+  if (val === null || val === undefined || val === "") return 0;
+  const s = String(val).replace(/[₱,\sA-Za-z]/g, "");
+  const n = Number(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function sanitizeText_(val) {
+  let s = String(val === null || val === undefined ? "" : val).trim();
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return s;
+}
+
+function formatDateMMDDYYYY_(d) {
+  const tz = Session.getScriptTimeZone() || "Asia/Manila";
+  return Utilities.formatDate(d, tz, "MM-dd-yyyy");
+}
+
+function formatTimeHHMMSS_(d) {
+  const tz = Session.getScriptTimeZone() || "Asia/Manila";
+  return Utilities.formatDate(d, tz, "hh:mm:ss a");
+}
+
+function lookupUser_(pinInput) {
+  const pin = String(pinInput || "").trim();
+  if (!/^\d{6}$/.test(pin)) return null;
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const userSheet = ss.getSheetByName("USER");
+  if (!userSheet || userSheet.getLastRow() < 2) return null;
+
+  // Supports both current 5-col (PIN, NAME, ROLE, DEPT, STATUS) and 8-col schema
+  const headers = userSheet.getRange(1, 1, 1, userSheet.getLastColumn()).getValues()[0]
+    .map(function(h) { return String(h || "").trim().toUpperCase(); });
+  const pinIdx  = headers.indexOf("PIN") >= 0 ? headers.indexOf("PIN") : 0;
+  const nameIdx = headers.indexOf("NAME") >= 0 ? headers.indexOf("NAME") : 1;
+  const roleIdx = headers.indexOf("ROLE") >= 0 ? headers.indexOf("ROLE") : 2;
+  const deptIdx = headers.indexOf("DEPARTMENT") >= 0 ? headers.indexOf("DEPARTMENT") : 3;
+  const statIdx = headers.indexOf("STATUS") >= 0 ? headers.indexOf("STATUS") : 4;
+  const brIdx   = headers.indexOf("BRANCH");
+
+  const rows = userSheet.getRange(2, 1, userSheet.getLastRow() - 1, userSheet.getLastColumn()).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    const rPin    = String(rows[i][pinIdx] || "").trim().padStart(6, "0");
+    const rName   = String(rows[i][nameIdx] || "").trim();
+    const rRole   = String(rows[i][roleIdx] || "").trim().toUpperCase();
+    const rDept   = String(rows[i][deptIdx] || "").trim().toUpperCase();
+    const rStatus = String(rows[i][statIdx] || "ACTIVE").trim().toUpperCase();
+    const rBranch = brIdx >= 0 ? String(rows[i][brIdx] || "").trim().toUpperCase() : "MAIN";
+
+    if (rPin === pin && rStatus === "ACTIVE") {
+      return { pin: rPin, name: rName, role: rRole, department: rDept, branch: rBranch };
+    }
+  }
+  return null;
+}
+
+function logAction_(user, action, refTrans, details) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const logSheet = ss.getSheetByName("SYSTEM_LOG");
+    if (!logSheet) return;
+    const now = new Date();
+    const stamp = formatDateMMDDYYYY_(now) + " " + formatTimeHHMMSS_(now);
+    logSheet.appendRow([
+      stamp,
+      user ? user.pin : "UNKNOWN",
+      user ? user.name : "UNKNOWN",
+      user ? user.role : "NONE",
+      sanitizeText_(action),
+      sanitizeText_(refTrans),
+      sanitizeText_(details)
+    ]);
+  } catch (e) {}
+}
+
+function getNextTransId_(salesSheet) {
+  const lastRow = salesSheet.getLastRow();
+  let maxNum = 7588;
+  if (lastRow >= 2) {
+    const ids = salesSheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < ids.length; i++) {
+      const n = parseInt(String(ids[i][0] || "").replace(/\D/g, ""), 10);
+      if (!isNaN(n) && n > maxNum) maxNum = n;
+    }
+  }
+  return String(maxNum + 1).padStart(5, "0");
+}
+
+function getMyTodayTotal_(salesSheet, user) {
+  const lastRow = salesSheet.getLastRow();
+  if (lastRow < 2) return 0;
+  const todayStr = formatDateMMDDYYYY_(new Date());
+  const startRow = Math.max(2, lastRow - 300);
+  const rows = salesSheet.getRange(startRow, 1, lastRow - startRow + 1, 15).getValues();
+
+  let total = 0;
+  const seen = {};
+  rows.forEach(function(r) {
+    const tId = String(r[0] || "").trim();
+    if (!tId || seen[tId]) return;
+    const rDate = r[1] instanceof Date ? formatDateMMDDYYYY_(r[1]) : String(r[1] || "").trim();
+    const rStatus = String(r[13] || "ACTIVE").trim().toUpperCase();
+    const rBy = String(r[14] || "").trim();
+    if (rDate === todayStr && rStatus !== "VOID") {
+      if (user.role === "CASHIER") {
+        if (rBy.indexOf(user.pin) >= 0 || rBy.toUpperCase().indexOf(user.name.toUpperCase()) >= 0) {
+          total += cleanNum_(r[8]);
+          seen[tId] = true;
+        }
       } else {
-        localStorage.removeItem(STORAGE_KEY_PIN);
+        total += cleanNum_(r[8]);
+        seen[tId] = true;
       }
+    }
+  });
+  return Math.round(total * 100) / 100;
+}
 
-      sessionPin = pin;
-      currentUser = data.user;
-      document.getElementById("userName").textContent = currentUser.name;
-      document.getElementById("userRole").textContent = currentUser.role;
-      document.getElementById("loginView").style.display = "none";
-      document.getElementById("appView").style.display = "block";
-      document.getElementById("saleDate").value = getTodayISO();
+// ============================================================
+// 4. AUTH, BOOTSTRAP & CATALOG
+// ============================================================
+function verifyPin(pin) {
+  const user = lookupUser_(pin);
+  if (!user) {
+    logAction_(null, "FAILED_LOGIN", "", "Invalid 6-digit PIN attempt");
+    return { success: false, message: "Invalid or inactive 6-digit PIN. Please try again." };
+  }
+  return {
+    success: true,
+    version: APP_VERSION,
+    user: { name: user.name, role: user.role, department: user.department, branch: user.branch }
+  };
+}
 
-      if (currentUser.role !== "CASHIER") {
-        document.getElementById("tabPos").style.display = "none";
-        switchTab("hist");
-      } else {
-        document.getElementById("tabPos").style.display = "block";
-        switchTab("pos");
-        loadCatalog();
+function getBootstrap(pin) {
+  const user = lookupUser_(pin);
+  if (!user) return { success: false, message: "Unauthorized PIN." };
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const salesSheet = ss.getSheetByName("Sales Record");
+  const nextReceiptNo = salesSheet ? getNextTransId_(salesSheet) : "07589";
+  const myTodayTotal = salesSheet ? getMyTodayTotal_(salesSheet, user) : 0;
+  const catRes = getCatalog(pin, false);
+
+  return {
+    success: true,
+    version: APP_VERSION,
+    nextReceiptNo: nextReceiptNo,
+    myTodayTotal: myTodayTotal,
+    items: catRes.items || []
+  };
+}
+
+function getCatalog(pin, forceRefresh) {
+  const user = lookupUser_(pin);
+  if (!user) return { success: false, message: "Unauthorized PIN." };
+
+  const cache = CacheService.getScriptCache();
+  if (!forceRefresh) {
+    const cached = cache.get(CACHE_KEY_CATALOG);
+    if (cached) return { success: true, items: JSON.parse(cached) };
+  }
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const invSheet = ss.getSheetByName("Freezer Inventory");
+  const items = [];
+  if (invSheet && invSheet.getLastRow() >= 3) {
+    // A: CUT, B: PART, C: PRICE, ..., I: END. INV.
+    const numCols = Math.max(9, invSheet.getLastColumn());
+    const data = invSheet.getRange(3, 1, invSheet.getLastRow() - 2, numCols).getValues();
+    data.forEach(function(row) {
+      const cut   = String(row[0] || "").trim() || "OTHER";
+      const part  = String(row[1] || "").trim();
+      const price = cleanNum_(row[2]);
+      const stock = row[8] !== "" && row[8] !== undefined ? cleanNum_(row[8]) : null;
+      if (part) {
+        items.push({ category: cut.toUpperCase(), name: part, price: price, stock: stock });
       }
-    } catch (err) {
-      showToast("loginToast", "Connection error: " + err.message, true);
-    } finally {
-      isLoggingIn = false;
-      btn.disabled = false;
-      btn.textContent = "OK";
-    }
+    });
   }
 
-  function logout() {
-    sessionPin = "";
-    currentUser = null;
-    cart = [];
-    pinBuffer = "";
-    localStorage.removeItem(STORAGE_KEY_PIN);
-    document.getElementById("rememberPin").checked = false;
-    updatePinDots();
-    hideToast("loginToast");
-    document.getElementById("appView").style.display = "none";
-    document.getElementById("loginView").style.display = "block";
+  cache.put(CACHE_KEY_CATALOG, JSON.stringify(items), 300);
+  return { success: true, items: items };
+}
+
+// ============================================================
+// 5. SAVE SALE (CASHIER ONLY — ADMIN IS VIEW + VOID ONLY)
+// ============================================================
+function saveSale(payload) {
+  const user = lookupUser_(payload.pin);
+  if (!user) return { success: false, message: "Unauthorized PIN." };
+  if (user.role !== "CASHIER") {
+    return {
+      success: false,
+      message: "Only CASHIER can create new sales. Your role (" + user.role + ") is view-only" + (user.role === "ADMIN" ? " and VOID only." : ".")
+    };
   }
 
-  function switchTab(tab) {
-    if (tab === "pos" && (!currentUser || currentUser.role !== "CASHIER")) {
-      tab = "hist";
-    }
-    document.getElementById("tabPos").classList.toggle("active", tab === "pos");
-    document.getElementById("tabHist").classList.toggle("active", tab === "hist");
-    document.getElementById("posPanel").style.display = tab === "pos" ? "block" : "none";
-    document.getElementById("histPanel").style.display = tab === "hist" ? "block" : "none";
-    if (tab === "hist") loadHistory();
-  }
+  const items = Array.isArray(payload.items) ? payload.items : [];
+  if (items.length === 0) return { success: false, message: "Please add at least one item." };
 
-  async function loadCatalog() {
-    try {
-      const data = await callApi("getCatalog", { pin: sessionPin });
-      if (data.success) {
-        catalog = data.items || [];
-        const sel = document.getElementById("itemPicker");
-        sel.innerHTML = catalog.map((it, idx) =>
-          `<option value="${idx}">${it.name} — ₱${fmtMoney(it.price)}</option>`
-        ).join("");
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const salesSheet = ss.getSheetByName("Sales Record");
+    if (!salesSheet) return { success: false, message: "Sales Record tab not found." };
+
+    const now = new Date();
+    const dateStr = sanitizeText_(payload.date || formatDateMMDDYYYY_(now));
+    const timeStr = formatTimeHHMMSS_(now);
+    const stamp   = dateStr + " " + timeStr;
+    const type    = sanitizeText_(payload.type || "CASH").toUpperCase();
+    const client  = sanitizeText_(payload.client || "WALK-IN").toUpperCase();
+    const remarks = sanitizeText_(payload.remarks || "");
+    const paymentDetails = sanitizeText_(payload.paymentDetails || "");
+
+    const transId = getNextTransId_(salesSheet);
+    let totalAmount = 0;
+    let totalWeight = 0;
+    const cleanItems = [];
+
+    items.forEach(function(it) {
+      const name  = sanitizeText_(it.name || "");
+      const qty   = cleanNum_(it.qty);
+      const price = cleanNum_(it.price);
+      if (name && qty > 0) {
+        const amt = Math.round(qty * price * 100) / 100;
+        totalAmount += amt;
+        totalWeight += qty;
+        cleanItems.push({ name: name, qty: qty, price: price, amount: amt });
       }
-    } catch (err) {
-      showToast("posToast", "Failed to load items: " + err.message, true);
+    });
+
+    if (cleanItems.length === 0) {
+      return { success: false, message: "No valid items with quantity greater than 0." };
     }
+
+    totalAmount = Math.round(totalAmount * 100) / 100;
+    totalWeight = Math.round(totalWeight * 100) / 100;
+
+    const rowsToSave = cleanItems.map(function(ci) {
+      return [
+        transId,                  // A: TRANS
+        dateStr,                  // B: DATE (MM-DD-YYYY)
+        type,                     // C: TYPE
+        client,                   // D: CLIENT
+        ci.name,                  // E: ITEM
+        ci.qty,                   // F: QTY
+        ci.price,                 // G: PRICE
+        ci.amount,                // H: AMOUNT
+        totalAmount,              // I: TOTAL
+        totalWeight,              // J: WEIGHT
+        stamp,                    // K: STAMP
+        "",                       // L: DATE DEPOSITED
+        remarks,                  // M: REMARKS
+        "ACTIVE",                 // N: STATUS
+        user.name + " (" + user.pin + ")", // O: ENCODED BY
+        timeStr,                  // P: TIME
+        paymentDetails            // Q: PAYMENT DETAILS
+      ];
+    });
+
+    salesSheet.getRange(salesSheet.getLastRow() + 1, 1, rowsToSave.length, 17).setValues(rowsToSave);
+    logAction_(user, "SAVE_SALE", transId, client + " | ₱" + totalAmount.toFixed(2) + " | " + totalWeight.toFixed(2) + " kg");
+
+    const nextReceiptNo = getNextTransId_(salesSheet);
+    const myTodayTotal = getMyTodayTotal_(salesSheet, user);
+
+    return {
+      success: true,
+      nextReceiptNo: nextReceiptNo,
+      myTodayTotal: myTodayTotal,
+      receipt: {
+        transId: transId,
+        date: dateStr,
+        time: timeStr,
+        stamp: stamp,
+        type: type,
+        client: client,
+        items: cleanItems,
+        total: totalAmount,
+        weight: totalWeight,
+        paymentDetails: paymentDetails,
+        remarks: remarks,
+        encodedBy: user.name
+      }
+    };
+  } catch (err) {
+    return { success: false, message: "Could not save sale: " + err.message };
+  } finally {
+    lock.releaseLock();
   }
+}
 
-  function addSelectedItem() {
-    const idx = document.getElementById("itemPicker").value;
-    if (idx === "" || !catalog[idx]) return;
-    const it = catalog[idx];
-    cart.push({ name: it.name, qty: 1, price: it.price });
-    renderCart();
-  }
+// ============================================================
+// 6. RECENT SALES (CASHIER ISOLATED) & ADMIN-ONLY VOID
+// ============================================================
+function getRecentSales(pin, startDate, endDate) {
+  const user = lookupUser_(pin);
+  if (!user) return { success: false, message: "Unauthorized PIN." };
 
-  function updateCartItem(i, field, val) {
-    cart[i][field] = parseFloat(val) || 0;
-    recalcTotals();
-  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName("Sales Record");
+  if (!sheet || sheet.getLastRow() < 2) return { success: true, records: [], dailyTotal: 0 };
 
-  function removeCartItem(i) {
-    cart.splice(i, 1);
-    renderCart();
-  }
+  const lastRow = sheet.getLastRow();
+  const startRow = Math.max(2, lastRow - 400);
+  const data = sheet.getRange(startRow, 1, lastRow - startRow + 1, 17).getValues();
 
-  function renderCart() {
-    const div = document.getElementById("cartList");
-    if (cart.length === 0) {
-      div.innerHTML = `<div class="muted" style="text-align:center;padding:8px;">No items added yet.</div>`;
-      recalcTotals();
-      return;
-    }
-    div.innerHTML = cart.map((c, i) => `
-      <div class="cart-item">
-        <div style="font-size:13px;font-weight:bold;">${c.name}</div>
-        <input type="number" min="0" step="0.01" value="${c.qty}" oninput="updateCartItem(${i}, 'qty', this.value)" title="Weight (kg)" />
-        <input type="number" min="0" step="0.01" value="${c.price}" oninput="updateCartItem(${i}, 'price', this.value)" title="Price (₱)" />
-        <button class="btn btn-danger btn-sm" onclick="removeCartItem(${i})">×</button>
-      </div>
-    `).join("");
-    recalcTotals();
-  }
+  const grouped = {};
+  data.forEach(function(r) {
+    const tId = String(r[0] || "").trim();
+    if (!tId) return;
 
-  function recalcTotals() {
-    let wt = 0, total = 0;
-    cart.forEach(c => { wt += (c.qty || 0); total += (c.qty || 0) * (c.price || 0); });
-    const cash = parseFloat(document.getElementById("payCash").value) || 0;
-    const gcash = parseFloat(document.getElementById("payGcash").value) || 0;
-    const paid = cash + gcash;
-    const change = Math.max(0, paid - total);
-    document.getElementById("sumWeight").textContent = fmtWt(wt) + " kg";
-    document.getElementById("sumTotal").textContent = "₱" + fmtMoney(total);
-    document.getElementById("sumChange").textContent = "₱" + fmtMoney(change);
-    return { wt, total, cash, gcash, paid, change };
-  }
-
-  async function submitSale() {
-    if (cart.length === 0) {
-      showToast("posToast", "Please add at least one item.", true);
-      return;
-    }
-    const { cash, gcash, change } = recalcTotals();
-    const type = document.getElementById("saleType").value;
-    const client = document.getElementById("clientName").value.trim() || "WALK-IN";
-    const date = isoToMMDDYYYY(document.getElementById("saleDate").value);
-    const remarks = document.getElementById("saleRemarks").value.trim();
-
-    let paymentDetails = "";
-    if (cash > 0) paymentDetails += `CASH: ₱${fmtMoney(cash)} `;
-    if (gcash > 0) paymentDetails += `GCASH: ₱${fmtMoney(gcash)} `;
-    if (change > 0) paymentDetails += `| CHANGE: ₱${fmtMoney(change)}`;
-    paymentDetails = paymentDetails.trim() || type;
-
-    const btn = document.getElementById("saveSaleBtn");
-    btn.disabled = true;
-    btn.textContent = "Saving...";
-    try {
-      const data = await callApi("saveSale", {
-        pin: sessionPin,
-        date,
-        type,
-        client,
-        items: cart,
-        remarks,
-        paymentDetails
-      });
-      if (!data.success) {
-        showToast("posToast", data.message || "Save failed.", true);
+    const rBy = String(r[14] || "").trim();
+    // Strict record isolation: Cashiers see only their own records
+    if (user.role === "CASHIER") {
+      if (rBy.indexOf(user.pin) < 0 && rBy.toUpperCase().indexOf(user.name.toUpperCase()) < 0) {
         return;
       }
-      lastReceipt = data.receipt;
-      fillReceiptModal(lastReceipt);
-      document.getElementById("viewLastBtn").style.display = "block";
-      openReceiptModal();
-      showToast("posToast", "Saved! Receipt #" + lastReceipt.transId, false);
-      cart = [];
-      document.getElementById("clientName").value = "";
-      document.getElementById("payCash").value = 0;
-      document.getElementById("payGcash").value = 0;
-      document.getElementById("saleRemarks").value = "";
-      renderCart();
-    } catch (err) {
-      showToast("posToast", "Error saving sale: " + err.message, true);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Save & Show Receipt";
     }
-  }
 
-  function fillReceiptModal(r) {
-    document.getElementById("r-trans").textContent = r.transId;
-    document.getElementById("r-date").textContent = r.date;
-    document.getElementById("r-time").textContent = r.time || "-";
-    document.getElementById("r-type").textContent = r.type;
-    document.getElementById("r-client").textContent = r.client;
-    document.getElementById("r-weight").textContent = fmtWt(r.weight) + " kg";
-    document.getElementById("r-total").textContent = "₱" + fmtMoney(r.total);
-    document.getElementById("r-pay").textContent = r.paymentDetails || r.type;
-    document.getElementById("r-by").textContent = r.encodedBy || "-";
-    document.getElementById("r-items").innerHTML = (r.items || []).map(it => `
-      <div class="r-row r-bold"><span>${it.name}</span><span>₱${fmtMoney(it.amount)}</span></div>
-      <div style="font-size:10px;margin-bottom:3px;">${fmtWt(it.qty)} kg × ₱${fmtMoney(it.price)}</div>
-    `).join("");
-  }
+    if (!grouped[tId]) {
+      grouped[tId] = {
+        transId: tId,
+        date: r[1] instanceof Date ? formatDateMMDDYYYY_(r[1]) : String(r[1] || ""),
+        time: String(r[15] || ""),
+        type: String(r[2] || ""),
+        client: String(r[3] || ""),
+        total: cleanNum_(r[8]),
+        weight: cleanNum_(r[9]),
+        status: String(r[13] || "ACTIVE").toUpperCase(),
+        remarks: String(r[12] || ""),
+        encodedBy: rBy,
+        paymentDetails: String(r[16] || ""),
+        items: []
+      };
+    }
+    grouped[tId].items.push({
+      name: String(r[4] || ""),
+      qty: cleanNum_(r[5]),
+      price: cleanNum_(r[6]),
+      amount: cleanNum_(r[7])
+    });
+  });
 
-  function openReceiptModal() {
-    if (!lastReceipt) return;
-    document.getElementById("receiptModal").classList.add("open");
-  }
-  function closeReceiptModal() {
-    document.getElementById("receiptModal").classList.remove("open");
-  }
+  const records = Object.values(grouped).reverse().slice(0, 60);
+  return { success: true, records: records, myTodayTotal: getMyTodayTotal_(sheet, user) };
+}
 
-  async function loadHistory() {
-    const list = document.getElementById("histList");
-    list.innerHTML = "Loading...";
-    try {
-      const data = await callApi("getRecentSales", { pin: sessionPin });
-      if (!data.success) {
-        list.innerHTML = `<div class="toast err">${data.message}</div>`;
-        return;
+function voidTransaction(pin, transId, remarks) {
+  const user = lookupUser_(pin);
+  if (!user) return { success: false, message: "Unauthorized PIN." };
+  if (user.role !== "ADMIN") return { success: false, message: "Only ADMIN can void transactions." };
+
+  const cleanRemarks = sanitizeText_(remarks);
+  if (!cleanRemarks) return { success: false, message: "REMARKS are mandatory when voiding a transaction." };
+
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName("Sales Record");
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return { success: false, message: "No records found." };
+
+    const targetId = String(transId || "").trim();
+    const values = sheet.getRange(2, 1, lastRow - 1, 14).getValues();
+    let updatedCount = 0;
+
+    for (let i = 0; i < values.length; i++) {
+      if (String(values[i][0] || "").trim() === targetId) {
+        sheet.getRange(i + 2, 13).setValue("VOID: " + cleanRemarks);
+        sheet.getRange(i + 2, 14).setValue("VOID");
+        updatedCount++;
       }
-      if (!data.records || data.records.length === 0) {
-        list.innerHTML = `<div class="muted">No recent sales found.</div>`;
-        return;
-      }
-      list.innerHTML = data.records.map(r => `
-        <div class="hist-row">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>#${r.transId} — ${r.client}</strong>
-            ${r.status === "VOID" ? `<span class="void-tag">VOID</span>` : `<strong>₱${fmtMoney(r.total)}</strong>`}
-          </div>
-          <div class="muted">${r.date} • ${r.type} • ${fmtWt(r.weight)} kg</div>
-          ${r.remarks ? `<div class="muted">Remarks: ${r.remarks}</div>` : ""}
-          <div style="display:flex;gap:6px;margin-top:6px;">
-            <button class="btn btn-light btn-sm" onclick='viewHistReceipt(${JSON.stringify(r).replace(/'/g, "&#39;")})'>View / Print</button>
-            ${currentUser.role === "ADMIN" && r.status !== "VOID" ? `<button class="btn btn-danger btn-sm" onclick="openVoidModal('${r.transId}')">Void</button>` : ""}
-          </div>
-        </div>
-      `).join("");
-    } catch (err) {
-      list.innerHTML = `<div class="toast err">Error: ${err.message}</div>`;
     }
-  }
 
-  function viewHistReceipt(r) {
-    lastReceipt = r;
-    fillReceiptModal(r);
-    openReceiptModal();
-  }
+    if (updatedCount === 0) return { success: false, message: "Transaction " + targetId + " not found." };
 
-  function openVoidModal(transId) {
-    voidTargetId = transId;
-    document.getElementById("v-trans").textContent = "#" + transId;
-    document.getElementById("voidRemarks").value = "";
-    hideToast("voidToast");
-    document.getElementById("voidModal").classList.add("open");
+    logAction_(user, "VOID_SALE", targetId, cleanRemarks + " (" + updatedCount + " row(s))");
+    return { success: true, message: "Transaction " + targetId + " marked VOID." };
+  } finally {
+    lock.releaseLock();
   }
-  function closeVoidModal() {
-    document.getElementById("voidModal").classList.remove("open");
-  }
-
-  async function confirmVoid() {
-    const remarks = document.getElementById("voidRemarks").value.trim();
-    if (!remarks) {
-      showToast("voidToast", "Remarks are required to void.", true);
-      return;
-    }
-    const btn = document.getElementById("confirmVoidBtn");
-    btn.disabled = true;
-    try {
-      const data = await callApi("voidTransaction", { pin: sessionPin, transId: voidTargetId, remarks });
-      if (!data.success) {
-        showToast("voidToast", data.message, true);
-        return;
-      }
-      closeVoidModal();
-      loadHistory();
-    } catch (err) {
-      showToast("voidToast", "Error: " + err.message, true);
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  // Auto-login if "Remember me" was previously checked on this device
-  renderCart();
-  (function initRememberedSession() {
-    const savedPin = localStorage.getItem(STORAGE_KEY_PIN);
-    if (savedPin && /^\d{6}$/.test(savedPin)) {
-      document.getElementById("rememberPin").checked = true;
-      doLogin(savedPin);
-    }
-  })();
-</script>
-</body>
-</html>
+}
